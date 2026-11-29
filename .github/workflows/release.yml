@@ -56,6 +56,8 @@ jobs:
             echo "::error::tag $TAG but crates/app/pkg/appinfo.json says $have"; exit 1
           fi
 
+      - name: Legacy ARM layout regression tests
+        run: python -m unittest discover -s tools -p test_legacy_arm_relocs.py
       - name: yt-core tests
         run: cargo test -p yt-core
       - name: IPK (cross-build, strip, DT_NEEDED check, package)

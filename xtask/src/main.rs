@@ -236,6 +236,18 @@ fn build() -> Result<()> {
     if !st.success() {
         bail!("zig objcopy --strip-all failed");
     }
+    // Old ARM glibc loaders can misread .ARM.exidx between REL and JMPREL as
+    // relocations. Normalize only the shipped copy; code addresses and debug
+    // symbolization remain unchanged. See docs/webos3-compatibility.md.
+    let st = Command::new("python")
+        .arg("tools/legacy-arm-relocs.py")
+        .arg(binary())
+        .arg(binary())
+        .status()
+        .context("normalizing legacy ARM relocation layout")?;
+    if !st.success() {
+        bail!("legacy ARM relocation layout normalization failed");
+    }
     let size = std::fs::metadata(binary())?.len();
     let dbg = std::fs::metadata(debug_binary())?.len();
     println!("built {} ({} KiB; {} KiB with debug info in ytnative.debug)", binary().display(), size / 1024, dbg / 1024);
